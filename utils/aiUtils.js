@@ -1,29 +1,29 @@
-const axios = require("axios");
+const OpenAI = require("openai");
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
 exports.getAIResponse = async (question) => {
   if (typeof question !== "string" || !question.trim()) {
     throw new Error("Invalid AI input");
   }
 
-  const response = await axios.post(
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent",
-    {
-      contents: [
-        {
-          parts: [{ text: question }]
-        }
-      ]
-    },
-    {
-      params: {
-        key: process.env.GEMINI_API_KEY
-      }
-    }
-  );
+  const response = await openai.chat.completions.create({
+    model: "gpt-3.5-turbo",
+    messages: [
+      {
+        role: "user",
+        content: question,
+      },
+    ],
+    max_tokens: 10,
+    temperature: 0,
+  });
 
-  const answer =
-    response.data.candidates[0].content.parts[0].text;
+  const answer = response.choices[0].message.content;
 
+  // Enforce ONE-WORD response (exam-safe)
   return answer
     .trim()
     .split(/\s+/)[0]

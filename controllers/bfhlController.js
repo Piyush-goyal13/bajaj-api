@@ -41,15 +41,9 @@ const { getAIResponse } = require("../utils/aiUtils");
           break;
       
           case "AI":
-            try {
+            
               result = await getAIResponse(body[key]);
-            } catch (e) {
-              return res.status(503).json({
-                is_success: false,
-                official_email: process.env.OFFICIAL_EMAIL,
-                message: "AI service temporarily unavailable"
-              });
-            }
+             
             break;
           
       
